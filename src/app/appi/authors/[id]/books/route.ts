@@ -1,13 +1,15 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 
 export async function GET(
-  request: Request,
-  { params }: { params: { id: string } },
+  request: NextRequest,
+  context: { params: Promise<{ id: string }> },
 ) {
   try {
+    const { id } = await context.params;
+
     const author = await prisma.author.findUnique({
-      where: { id: params.id },
+      where: { id },
     });
 
     if (!author) {
@@ -18,7 +20,7 @@ export async function GET(
     }
 
     const books = await prisma.book.findMany({
-      where: { authorId: params.id },
+      where: { authorId: id },
       orderBy: { publishedYear: "desc" },
     });
 
